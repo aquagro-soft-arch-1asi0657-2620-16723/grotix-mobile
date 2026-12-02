@@ -45,6 +45,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   // Creamos el AuthProvider aquí para poder pasarlo al router
   late final AuthProvider _authProvider = buildAuthProvider();
+  late final _router = buildAppRouter(_authProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -87,15 +88,15 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
       ],
-      // Se envuelve en el Locale Provider para la traducción
-      child: Consumer2<LocaleProvider, AuthProvider>(
-        builder: (context, localeProvider, auth, _) {
+      // El router se conserva estable; él mismo escucha los cambios de AuthProvider.
+      child: Consumer<LocaleProvider>(
+        builder: (context, localeProvider, _) {
           return MaterialApp.router(
             title: 'Grotix',
             theme: getAppTheme(),
             debugShowCheckedModeBanner: false,
             // El router necesita el authProvider para el refreshListenable
-            routerConfig: buildAppRouter(_authProvider),
+            routerConfig: _router,
             locale: localeProvider.locale,
             supportedLocales: const [Locale('en'), Locale('es')],
             localizationsDelegates: const [

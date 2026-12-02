@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -46,31 +48,10 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
 
     if (session != null) {
-      try {
-        print('🟡 1. Login API exitoso. Iniciando loadProfile...');
-        await context.read<ProfileProvider>().loadProfile();
-
-        print('🟡 2. loadProfile terminó correctamente. Verificando mounted...');
-        if (!mounted) return;
-
-        print('🟡 3. Aplicando sesión al router...');
-        auth.applySession(session);
-
-        print('🟡 4. Navegando al dashboard...');
-        context.go('/dashboard');
-        return;
-      } catch (e, stacktrace) {
-        print('🔴 ERROR SILENCIOSO ENCONTRADO: $e');
-        print('🔴 STACKTRACE: $stacktrace');
-
-        // (Opcional) Mostrar el error en la pantalla para no quedarte a oscuras
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error interno: $e')),
-          );
-        }
-        return; // Salimos para no seguir con el flujo normal
-      }
+      final profileProvider = context.read<ProfileProvider>();
+      unawaited(profileProvider.loadProfile());
+      auth.applySession(session);
+      return;
     }
 
     _passwordController.clear();
