@@ -4,9 +4,13 @@ import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, Tar
 
 class Env {
 
-  static const String apiBase = 'https://grotixgateway1-hrftg6a4gqf0fqhd.chilecentral-01.azurewebsites.net';
+  // The Android emulator reaches the host machine through 10.0.2.2.
+  // Provide GROTIX_API_BASE_URL at build time for a physical device or deployment.
+  static const String apiBase = String.fromEnvironment(
+    'GROTIX_API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:5100',
+  );
 
   static const String aiApiBase = 'https://grotix-ai-api.onrender.com';
-
-  static const String amqpHost = 'amqps://lvfhraya:S0hcyrt3NLUuWIfEtqaF7HFnhHgDxvU6@yak.lmq.cloudamqp.com/lvfhraya';
+  // RabbitMQ credentials must not be embedded in the mobile app.
 }

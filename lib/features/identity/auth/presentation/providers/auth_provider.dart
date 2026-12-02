@@ -14,6 +14,7 @@ class AuthProvider extends ChangeNotifier {
   AuthSession? _session;
   String? _errorMessage;
   bool _isLoading = false;
+  int _authStateVersion = 0;
 
   AuthProvider({
     required LoginUsecase loginUsecase,
@@ -39,10 +40,15 @@ class AuthProvider extends ChangeNotifier {
   // ── Acciones ─────────────────────────────────────────────────────────────
 
   Future<void> checkStatus() async {
+    final versionAtStart = _authStateVersion;
     _status = AuthStatus.checking;
     notifyListeners();
 
     final session = await _checkAuthStatusUsecase.execute();
+
+    // A login/logout may finish while the initial token check is still running.
+    // Ignore the stale check so it cannot overwrite the newer auth state.
+    if (versionAtStart != _authStateVersion) return;
 
     if (session != null) {
       _session = session;
@@ -57,6 +63,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
+    _authStateVersion++;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -78,6 +85,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// Activa la sesión tras cargar el perfil (evita redirección prematura).
   void applySession(AuthSession session) {
+    _authStateVersion++;
     _session = session;
     _status = AuthStatus.authenticated;
     _errorMessage = null;
@@ -85,6 +93,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    _authStateVersion++;
     _isLoading = true;
     notifyListeners();
 

@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Local HTTP is allowed only for debug builds that use the host-mapped emulator Gateway. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>
